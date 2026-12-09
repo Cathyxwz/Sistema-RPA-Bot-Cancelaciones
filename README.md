@@ -1,10 +1,10 @@
-[![Python](https://img.shields.io/badge/Python-3776AB?style=for-the-badge&logo=python&logoColor=white)](https://www.python.org/) [![Windows](https://img.shields.io/badge/Windows-0078D4?style=for-the-badge&logo=windows&logoColor=white)](https://www.microsoft.com/windows) [![Google Apps Script](https://img.shields.io/badge/Google%20Apps%20Script-4285F4?style=for-the-badge&logo=google&logoColor=white)](https://developers.google.com/apps-script) [![Google Sheets](https://img.shields.io/badge/Google%20Sheets-34A853?style=for-the-badge&logo=google-sheets&logoColor=white)](https://developers.google.com/apps-script/reference/spreadsheet)
+[![Python](https://img.shields.io/badge/Python-3776AB?style=for-the-badge&logo=python&logoColor=white)](https://www.python.org/) [![Windows](https://img.shields.io/badge/Windows-0078D4?style=for-the-badge&logo=windows&logoColor=white)](https://www.microsoft.com/windows) [![Oracle](https://img.shields.io/badge/Oracle-F80000?style=for-the-badge&logo=oracle&logoColor=white)](https://www.oracle.com/) [![Google Apps Script](https://img.shields.io/badge/Google%20Apps%20Script-4285F4?style=for-the-badge&logo=google&logoColor=white)](https://developers.google.com/apps-script) [![Google Sheets](https://img.shields.io/badge/Google%20Sheets-34A853?style=for-the-badge&logo=google-sheets&logoColor=white)](https://developers.google.com/apps-script/reference/spreadsheet)
 
-# Automatización configurable de cancelaciones
+# RPA para aplicativo empresarial Oracle de cancelaciones
 
-Plantilla de RPA para procesar registros desde un CSV local o, de forma opcional, Google Sheets mediante un endpoint propio de Google Apps Script. No incluye credenciales, IDs de hojas, URLs de despliegue ni datos reales. Cada implementación debe configurar su acceso y adaptar el flujo de escritorio a la aplicación de destino.
+Automatización de escritorio para procesar cancelaciones en un aplicativo empresarial Oracle. Recibe registros desde un CSV local o, de forma opcional, Google Sheets mediante un endpoint propio de Google Apps Script. Este repositorio no incluye credenciales, IDs de hojas, URLs de despliegue, datos reales ni el nombre de una empresa. Configura el acceso localmente y valida el flujo en el entorno de destino.
 
-> **Alcance:** el adaptador de escritorio incluido refleja un flujo concreto de una interfaz basada en formularios. No es un bot universal listo para producción: pantallas, textos OCR, coordenadas, campos y pasos requieren ajuste y validación en el entorno de destino.
+> **Alcance:** el adaptador incluido está orientado a un flujo de cancelaciones en Oracle Forms. No es un bot universal listo para producción: pantallas, textos OCR, coordenadas, campos y pasos requieren ajuste y validación para cada implementación.
 
 ---
 
@@ -111,9 +111,9 @@ La integración es una plantilla genérica: crea y configura tus propios recurso
 
 El acceso a una aplicación web depende de los permisos seleccionados al desplegarla. Usa una clave única y restringe el acceso siempre que la arquitectura lo permita; almacenar una clave en Script Properties no convierte en privada una URL desplegada públicamente.
 
-## 🛠️ Adaptar el flujo de escritorio
+## 🛠️ Adaptar el flujo del aplicativo Oracle
 
-Antes de ejecutar cancelaciones en otra aplicación:
+Antes de ejecutar cancelaciones en el entorno Oracle de la organización:
 
 1. Configura `RPA_MODULE_CODE`, `RPA_WINDOW_TITLE_KEYWORDS` y `RPA_APP_PROCESS_NAMES` en `.env`.
 2. Define `RPA_COMPANIES` con códigos y desplazamientos del selector, siguiendo el formato `codigo:desplazamientos`.
