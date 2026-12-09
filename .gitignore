@@ -1,0 +1,16 @@
+.env
+.env.*
+!.env.example
+.venv/
+__pycache__/
+*.py[cod]
+bot.log
+capturas/
+respaldos/
+.vscode/
+build/
+dist/
+plantilla/*.csv
+!plantilla/modelo/PLANTILLA_CANCELACIONES_MODELO.csv
+apps_script/ApiRecepcion.gs
+*.pdf
