@@ -1,37 +1,50 @@
 [![Python](https://img.shields.io/badge/Python-3776AB?style=for-the-badge&logo=python&logoColor=white)](https://www.python.org/) [![Windows](https://img.shields.io/badge/Windows-0078D4?style=for-the-badge&logo=windows&logoColor=white)](https://www.microsoft.com/windows) [![Google Apps Script](https://img.shields.io/badge/Google%20Apps%20Script-4285F4?style=for-the-badge&logo=google&logoColor=white)](https://developers.google.com/apps-script) [![Google Sheets](https://img.shields.io/badge/Google%20Sheets-34A853?style=for-the-badge&logo=google-sheets&logoColor=white)](https://developers.google.com/apps-script/reference/spreadsheet)
 
-# RPA configurable para procesos de cancelación
+# Automatización configurable de cancelaciones
 
-Base de automatización de escritorio para procesar registros desde CSV o Google Sheets. La integración con la aplicación de destino, sus pantallas, textos, coordenadas y reglas se deben adaptar antes de usarla: no incluye una conexión ni credenciales de ningún cliente.
+Plantilla de RPA para procesar registros desde un CSV local o, de forma opcional, Google Sheets mediante un endpoint propio de Google Apps Script. No incluye credenciales, IDs de hojas, URLs de despliegue ni datos reales. Cada implementación debe configurar su acceso y adaptar el flujo de escritorio a la aplicación de destino.
+
+> **Alcance:** el adaptador de escritorio incluido refleja un flujo concreto de una interfaz basada en formularios. No es un bot universal listo para producción: pantallas, textos OCR, coordenadas, campos y pasos requieren ajuste y validación en el entorno de destino.
 
 ---
 
 ## ✉️ Resumen del proyecto
 
-- Lee registros de un archivo CSV o de una hoja de Google Sheets.
-- Automatiza una secuencia de pantallas de escritorio usando teclado, mouse y OCR de Windows.
-- Actualiza el estado y la fecha del registro procesado; los errores quedan disponibles para revisión.
-- Incluye una API de Apps Script opcional para leer pendientes y reportar resultados.
-- Mantiene credenciales y URLs en la configuración local, fuera del repositorio.
-- Evita escribir identificadores de registro y valores del CSV en el log.
+El bot lee registros de un CSV o de una hoja, valida sus campos y automatiza una secuencia de pantallas de escritorio. Al finalizar, guarda el estado y la fecha de cada registro en el CSV o los reporta a la hoja mediante Apps Script.
 
-> **Importante:** es una plantilla técnica, no un bot universal listo para producción. La navegación, validaciones OCR, coordenadas y campos de [bot/desktop_rpa/](bot/desktop_rpa/) reflejan un flujo de escritorio concreto y requieren adaptación y pruebas con la aplicación elegida.
+- Procesa registros desde CSV con `;` como separador y agrega columnas de resultado.
+- Puede consultar pendientes y reportar resultados a una hoja de Google Sheets.
+- Automatiza teclado, mouse y lectura OCR en Windows.
+- Permite configurar localmente la aplicación, la cuenta de acceso y los parámetros del flujo.
+- Mantiene logs, capturas, respaldos, archivos operativos y credenciales fuera del repositorio.
+
+## ✨ Funciones
+
+- Valida encabezados requeridos y evita reprocesar filas con estado final.
+- Registra el resultado, la observación y la fecha de cancelación.
+- En el modo de Sheets, admite lotes, modo de solo lectura y reintentos de reporte.
+- Usa un endpoint Apps Script genérico con clave configurada fuera del código.
+- Permite personalizar la navegación, las esperas, las posiciones y las reglas de OCR.
+- Incluye un CSV de ejemplo vacío y una plantilla de configuración sin valores secretos.
+
+La automatización controla la interfaz activa del equipo. No uses el mouse ni el teclado mientras se ejecuta y valida primero con una cuenta y registros de prueba.
 
 ## 🧩 Archivos del proyecto
 
-| Archivo | Función |
+| Archivo | Responsabilidad |
 |---|---|
-| `bot/main.py` | Carga CSV o procesa lotes desde Sheets y coordina los resultados. |
-| `bot/sheets_api.py` | Cliente HTTP del endpoint de Apps Script. |
-| `bot/desktop_rpa/` | Adaptador Windows: navegación, teclado, OCR, capturas y formulario. |
-| `apps_script/Globales.gs` | Configuración de la hoja, encabezados y estados. |
-| `apps_script/ApiEnvio.gs` | Endpoint autenticado para leer pendientes y guardar resultados. |
-| `apps_script/Enrutador.gs` | Punto de entrada `doPost` de Apps Script. |
-| `plantilla/modelo/PLANTILLA_CANCELACIONES_MODELO.csv` | Plantilla vacía de ejemplo, sin datos reales. |
+| `bot/main.py` | Valida registros, procesa CSV o coordina lotes de Sheets y registra resultados. |
+| `bot/desktop_rpa/` | Adaptador de escritorio para navegación, teclado, OCR, ventanas y formularios. |
+| `bot/sheets_api.py` | Cliente HTTP genérico para el endpoint configurado de Apps Script. |
+| `apps_script/ApiEnvio.gs` | Operaciones de lectura y actualización de registros en una hoja. |
+| `apps_script/Enrutador.gs` | Enrutador de solicitudes `doPost` de Apps Script. |
+| `apps_script/Globales.gs` | Esquema y valores de configuración de ejemplo para la hoja. |
+| `.env.example` | Nombres de variables locales; los valores están vacíos. |
+| `plantilla/modelo/PLANTILLA_CANCELACIONES_MODELO.csv` | CSV de ejemplo con encabezados y sin registros. |
+| `EJECUTAR_CON_CSV.bat` | Ejecuta el CSV más reciente de `plantilla\`. |
+| `EJECUTAR_BOT_API.bat` | Usa Sheets si está configurado; si no, busca un CSV local. |
+| `requirements.txt` | Dependencias Python. |
 | `LICENSE` | Licencia MIT. |
-| `EJECUTAR_BOT_API.bat` | Ejecuta el flujo de Sheets si hay URL configurada; de lo contrario, busca un CSV. |
-| `EJECUTAR_CON_CSV.bat` | Ejecuta la plantilla CSV más reciente de `plantilla\`. |
-| `.env.example` | Nombres de variables de configuración; no contiene credenciales. |
 
 ## 🔄 Flujo de uso
 
@@ -40,16 +53,23 @@ CSV local                         Google Sheets (opcional)
     │                                      │
     └──────────────┬───────────────────────┘
                    ↓
-          bot/main.py valida y transforma registros
+          bot/main.py valida registros
                    ↓
-       bot/desktop_rpa/ automatiza la aplicación
+       bot/desktop_rpa/ opera la aplicación
                    ↓
        Guarda resultados en CSV o mediante Apps Script
 ```
 
+## ⚙️ Requisitos
+
+- Windows 10 u 11.
+- Python 3.10 o posterior.
+- La aplicación de escritorio que se automatizará, instalada y accesible en el equipo.
+- Para el modo opcional de Sheets: una hoja propia y un proyecto de Google Apps Script desplegado como aplicación web.
+
 ## 🚀 Instalación
 
-Requisitos: Windows, Python 3.10 o posterior, y una aplicación de escritorio instalada y accesible en el equipo.
+Desde PowerShell, en la carpeta del proyecto:
 
 ```powershell
 python -m venv .venv
@@ -57,65 +77,67 @@ python -m venv .venv
 Copy-Item .env.example .env
 ```
 
-Edita `.env` localmente. **No compartas ni subas ese archivo.** Configura el acceso a la aplicación con `RPA_APP_EXECUTABLE` o `RPA_APP_LAUNCH_URL`, además del usuario, contraseña y base de datos si la pantalla de inicio de sesión los requiere. Los valores ficticios de `.env.example` no sirven para conectarse a una aplicación.
+Completa `.env` con los valores de tu entorno. No compartas ni subas ese archivo. Configura `RPA_APP_EXECUTABLE` o `RPA_APP_LAUNCH_URL` para abrir la aplicación; completa usuario, contraseña y base de datos solo si el inicio de sesión los requiere.
 
-## ⚙️ Adaptar el RPA a otra aplicación
-
-Antes de ejecutar una cancelación, revisa y personaliza el adaptador:
-
-1. En `.env`, configura `RPA_MODULE_CODE`, `RPA_WINDOW_TITLE_KEYWORDS` y `RPA_APP_PROCESS_NAMES` según la aplicación.
-2. `RPA_COMPANIES` acepta pares `codigo:desplazamientos`, separados por coma. El desplazamiento es la cantidad de flechas abajo desde la primera opción; confirma el orden en una sesión de prueba.
-3. En `.env`, configura `CAUSAL_CANCELACION` o `FLECHAS_CANALES`. En `bot/desktop_rpa/config.py`, ajusta pausas, textos OCR, coordenadas y reglas de cambio de pantalla.
-4. En `bot/desktop_rpa/navegacion.py` y `bot/desktop_rpa/poliza.py`, adapta los pasos, teclas y campos del flujo.
-5. En `bot/main.py`, ajusta `COLUMNAS_CSV` y `COLUMNAS_SHEETS` a los encabezados y campos de tus fuentes.
-6. Prueba primero en un entorno de pruebas con registros controlados. La automatización opera la interfaz activa; no uses teclado o mouse mientras corre. La esquina superior izquierda activa el mecanismo de parada de PyAutoGUI.
-
-La resolución de pantalla, el idioma, las ventanas emergentes y los tiempos de respuesta pueden cambiar el resultado. Revisa las coordenadas y condiciones OCR antes de cada despliegue.
-
-## 📄 Procesar desde CSV
+## 🖥️ Procesar desde CSV
 
 1. Copia `plantilla\modelo\PLANTILLA_CANCELACIONES_MODELO.csv` a `plantilla\`.
-2. Completa las filas y revisa que los identificadores se importen como texto en la hoja de cálculo.
-3. Cierra el CSV en Excel: el bot actualiza el archivo con estado, observación y fecha.
-4. Ejecuta `EJECUTAR_CON_CSV.bat` o:
+2. Completa las filas con tus propios datos y cierra el archivo en Excel antes de ejecutar.
+3. Ejecuta `EJECUTAR_CON_CSV.bat` o indica un archivo explícitamente:
 
-```powershell
-.\.venv\Scripts\python.exe -m bot.main --prueba-csv "plantilla\mi_archivo.csv"
-```
+   ```powershell
+   .\.venv\Scripts\python.exe -m bot.main --prueba-csv "plantilla\mi_archivo.csv"
+   ```
 
-La plantilla de ejemplo solo contiene encabezados. El CSV usa `;` como separador. Las columnas de resultado son `ESTADO`, `OBSERVACION BOT` y `FECHA DE CANCELACION`.
+El CSV requiere las columnas `CIA`, `PRODUCTO`, `NRO POLIZA`, `COD MODIF`, `SUB CODIGO`, `DESCRIPCION`, `FECHA ANULACION`, `TIPO COBRO FINAL` y `VALOR`. El bot añade o actualiza `ESTADO`, `OBSERVACION BOT` y `FECHA DE CANCELACION`. Los registros marcados `CANCELADA` o `INTENTO FALLIDO` no se vuelven a procesar.
 
 ## ☁️ Integrar Google Sheets (opcional)
 
-1. Crea una hoja propia con las columnas necesarias. Los encabezados solicitados por defecto están en `COLUMNAS_SHEETS`, en `bot/main.py`.
+La integración es una plantilla genérica: crea y configura tus propios recursos. No hay un endpoint desplegado ni una clave incluidos en este repositorio.
+
+1. Crea una hoja propia con los encabezados que usa `COLUMNAS_SHEETS` en `bot/main.py`.
 2. En un proyecto nuevo de Apps Script, agrega `Globales.gs`, `ApiEnvio.gs` y `Enrutador.gs`.
-3. En `Globales.gs`, reemplaza `ID_LIBRO` por el ID de tu hoja y configura el nombre de la pestaña y los encabezados.
-4. En **Configuración del proyecto → Propiedades del script**, crea `API_KEY` con una clave aleatoria larga.
-5. Implementa el proyecto como aplicación web y copia la URL `/exec` a `APPSCRIPT_URL` en `.env`.
-6. Copia el mismo valor de `API_KEY` a `.env`; nunca lo pongas en el código, la URL, el CSV ni en un commit.
-7. Ejecuta primero el modo de lectura:
+3. En `Globales.gs`, reemplaza el ID de hoja de ejemplo y ajusta la pestaña y los encabezados.
+4. En las propiedades del proyecto de Apps Script, define una clave aleatoria larga para `API_KEY`.
+5. Despliega el proyecto como aplicación web y configura su URL `/exec` como `APPSCRIPT_URL` en tu `.env` local.
+6. Configura la misma clave como `API_KEY` en `.env`. No la incluyas en el código, URL, CSV ni Git.
+7. Confirma la configuración con una consulta de solo lectura:
 
-```powershell
-.\.venv\Scripts\python.exe -m bot.main --dry-run
-```
+   ```powershell
+   .\.venv\Scripts\python.exe -m bot.main --dry-run
+   ```
 
-La clave se envía en el cuerpo JSON de solicitudes HTTPS, no en la URL. La implementación web puede quedar accesible públicamente según los permisos elegidos; usa una clave única y restringe el acceso siempre que tu arquitectura lo permita. Una clave en Script Properties no convierte en privada una URL pública.
+`--dry-run` consulta los pendientes sin abrir ni operar la aplicación de escritorio. Usa `--limite 5` para probar con un lote pequeño y `--una-sola` para procesar un único lote.
 
-`--dry-run` solo aplica al flujo de Sheets: consulta pendientes sin abrir la aplicación ni ejecutar acciones. Para un lote pequeño usa `--limite 5`; para limitar a un lote usa `--una-sola`.
+El acceso a una aplicación web depende de los permisos seleccionados al desplegarla. Usa una clave única y restringe el acceso siempre que la arquitectura lo permita; almacenar una clave en Script Properties no convierte en privada una URL desplegada públicamente.
+
+## 🛠️ Adaptar el flujo de escritorio
+
+Antes de ejecutar cancelaciones en otra aplicación:
+
+1. Configura `RPA_MODULE_CODE`, `RPA_WINDOW_TITLE_KEYWORDS` y `RPA_APP_PROCESS_NAMES` en `.env`.
+2. Define `RPA_COMPANIES` con códigos y desplazamientos del selector, siguiendo el formato `codigo:desplazamientos`.
+3. Ajusta las opciones de cancelación en `.env` y revisa pausas, coordenadas, textos OCR y condiciones de pantalla en `bot/desktop_rpa/config.py`.
+4. Adapta las secuencias de navegación y campos en `bot/desktop_rpa/navegacion.py` y `bot/desktop_rpa/poliza.py`.
+5. Actualiza los nombres de columnas de entrada en `bot/main.py` si tu fuente tiene otro esquema.
+6. Prueba en un entorno controlado y confirma cada pantalla y resultado antes de procesar datos reales.
+
+La resolución, el idioma, las ventanas emergentes y los tiempos de respuesta afectan el comportamiento. PyAutoGUI detiene la automatización si el mouse llega a la esquina superior izquierda.
 
 ## 🔐 Privacidad y seguridad
 
-- `.env`, logs, capturas, respaldos, archivos CSV de trabajo, PDFs y ajustes locales se excluyen del repositorio mediante `.gitignore`.
-- No se versionan claves, usuarios, contraseñas, URLs privadas, IDs de hojas ni datos de registros. Configura tus propios valores localmente.
-- Rota cualquier credencial que haya estado guardada en texto plano o compartida previamente; borrarla del árbol actual no invalida una clave comprometida.
-- El log local registra filas y estados, no identificadores ni valores de póliza. Las capturas de pantalla pueden contener información visible de la aplicación y se guardan localmente: protégelas y elimínalas según la política de tu organización.
-- Usa una cuenta de prueba con permisos mínimos y valida cada cambio en un entorno controlado antes de operar datos reales.
+- No hay claves, usuarios, contraseñas, URLs privadas, IDs de hojas ni registros reales en los archivos versionados.
+- `.env`, logs, capturas, respaldos y CSV operativos están excluidos por `.gitignore`; revisa el estado de Git antes de publicar archivos nuevos.
+- `.env.example` solo documenta nombres de variables y deja vacíos sus valores.
+- Guarda cualquier credencial únicamente en configuración local y rota claves que hayan sido expuestas anteriormente.
+- Las capturas locales pueden mostrar información de la aplicación; protégelas y elimínalas según la política de tu organización.
+- Usa permisos mínimos y cuentas de prueba. Verifica los resultados antes de automatizar datos reales.
 
-## 🛠️ Tecnologías
+## 🧰 Tecnologías
 
-- Python: PyAutoGUI, PyGetWindow, Pillow, Requests y python-dotenv.
+- Python, PyAutoGUI, PyGetWindow, Pillow, Requests y python-dotenv.
 - Windows PowerShell y OCR nativo de Windows.
-- Google Apps Script y Google Sheets para el flujo opcional por API.
+- Google Apps Script y Google Sheets para la integración opcional.
 
 ## 📄 Licencia
 
